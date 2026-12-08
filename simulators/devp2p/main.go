@@ -148,7 +148,27 @@ Results from the test tool are reported as individual sub-tests.`,
 		},
 	}
 
-	hivesim.MustRun(hivesim.New(), discv4, discv5, eth, snap, snap2)
+	eth72 := hivesim.Suite{
+		Name:        "eth72",
+		Description: "This suite tests the eth protocol with eth/72 (EIP-8070) enabled.",
+		Tests: []hivesim.AnyTest{
+			hivesim.ClientTestSpec{
+				Role: "eth1",
+				Name: "client launch",
+				Description: `This test launches the client with eth/72 and runs the test tool.
+Results from the test tool are reported as individual sub-tests.`,
+				Parameters: forkenv.Set("HIVE_ETH_V72", "1"),
+				Files: map[string]string{
+					"genesis.json": testChainDir + "/genesis.json",
+					"chain.rlp":    testChainDir + "/chain.rlp",
+				},
+				AlwaysRun: true,
+				Run:       runEthTest,
+			},
+		},
+	}
+
+	hivesim.MustRun(hivesim.New(), discv4, discv5, eth, snap, snap2, eth72)
 }
 
 func loadTestChainConfig() hivesim.Params {
